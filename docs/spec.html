@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burrow — Product & Technical Spec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ---------------- Burrow tokens (dark-only) ---------------- */
+:root{
+  /* raw palette — from the supplied swatch image, do not reinvent these */
+  --deep-teal:#05262D;
+  --teal:#0B5868;
+  --khaki:#968445;
+  --yellow:#FFE44B;
+  --pale-yellow:#F6F09C;
+  --mint:#A1E3D8;
+
+  /* semantic surface roles — build every component from these, not the raw vars above */
+  --bg:var(--deep-teal);
+  --paper:color-mix(in srgb, var(--teal) 38%, var(--deep-teal));
+  --card:color-mix(in srgb, var(--teal) 70%, var(--deep-teal));
+  --line:var(--teal);
+  --line-soft:color-mix(in srgb, var(--teal) 45%, var(--deep-teal));
+  --ink:var(--mint);
+  --ink-soft:var(--pale-yellow);
+  --ink-faint:var(--khaki);
+  --code-bg:#031a1f; --code-ink:#d7ecc9;
+
+  --fire:var(--yellow);
+  --fire-bg:color-mix(in srgb, var(--yellow) 16%, var(--deep-teal));
+
+  /* introduced — the swatch had no dedicated red; --good reuses the palette's mint
+     (it already reads as fresh/available), --bad is new, --warn is a brightened
+     khaki so it stays legible as pill text against the dark teal background */
+  --good:var(--mint); --good-bg:color-mix(in srgb, var(--mint) 16%, var(--deep-teal));
+  --bad:#E2574C;  --bad-bg:color-mix(in srgb, #E2574C 16%, var(--deep-teal));
+  --warn:#D8B65E; --warn-bg:color-mix(in srgb, #D8B65E 16%, var(--deep-teal));
+
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 20px rgba(0,0,0,.45);
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --display:"Space Grotesk","Inter",ui-sans-serif,system-ui,sans-serif;
+  --pill-alpha:22%;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1.2rem}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.62;font-size:16px;-webkit-font-smoothing:antialiased}
+
+code{font-family:var(--mono);font-size:.86em;background:var(--code-bg);border:1px solid var(--line-soft);border-radius:5px;padding:.06em .34em;color:var(--code-ink)}
+a{color:var(--fire);text-decoration:none;border-bottom:1px solid color-mix(in srgb, var(--fire) 40%, transparent)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:1rem 0;box-shadow:var(--shadow)}
+.card.fire{border-left:3px solid var(--fire)}
+.card.good{border-left:3px solid var(--good)}
+
+.pill{display:inline-block;font-family:var(--mono);font-size:.68rem;font-weight:600;letter-spacing:.03em;
+  padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
+.pill.good{color:var(--good);border-color:color-mix(in srgb, var(--good) 45%, transparent);background:var(--good-bg)}
+.pill.bad{color:var(--bad);border-color:color-mix(in srgb, var(--bad) 45%, transparent);background:var(--bad-bg)}
+.pill.warn{color:var(--warn);border-color:color-mix(in srgb, var(--warn) 45%, transparent);background:var(--warn-bg)}
+
+.filetag{font-family:var(--mono);font-size:.72rem;letter-spacing:.04em;color:var(--ink-faint);background:var(--paper);
+  border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;padding:5px 12px;display:inline-block;margin:.7rem 0 -.7rem}
+.filetag + pre{border-radius:0 10px 10px 10px}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;
+  margin:.7rem 0;font-family:var(--mono);font-size:.8rem;line-height:1.6;color:var(--code-ink)}
+
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+.table-wrap{overflow-x:auto}
+
+/* ---------------- spec-doc treatment ---------------- */
+.wrap{max-width:920px;margin:0 auto;padding:0 clamp(16px,4vw,36px)}
+header.mast{padding:clamp(38px,6vw,66px) 0 22px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--fire);font-weight:600}
+h1{font-family:var(--display);font-size:clamp(1.8rem,4.4vw,2.7rem);line-height:1.06;margin:.45rem 0 .3rem;letter-spacing:-.01em;font-weight:700;color:var(--ink)}
+.sub{font-size:clamp(1rem,2vw,1.14rem);color:var(--ink-soft);max-width:62ch;margin:.3rem 0 1.2rem}
+.banner{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--fire);border-radius:10px;padding:14px 16px;margin:18px 0 2px;box-shadow:var(--shadow)}
+.banner .big{font-family:var(--mono);font-weight:700;font-size:.78rem;color:var(--fire);white-space:nowrap;padding-top:2px}
+h2{font-family:var(--display);font-size:clamp(1.28rem,2.6vw,1.62rem);font-weight:700;letter-spacing:-.01em;margin:2.6rem 0 .2rem;padding-top:.6rem;scroll-margin-top:1rem;color:var(--ink)}
+h2 .n{font-family:var(--mono);font-size:.82em;color:var(--fire);margin-right:.5rem;font-weight:600}
+h3{font-family:var(--display);font-size:1.06rem;font-weight:600;margin:1.7rem 0 .4rem;color:var(--ink)}
+.lead{color:var(--ink-soft);margin:.35rem 0 1rem}
+.glossary dt{font-family:var(--display);font-weight:600;margin-top:.8rem;color:var(--ink)}
+.glossary dd{margin:.1rem 0 0;color:var(--ink-soft)}
+.foot{color:var(--ink-faint);font-size:.82rem;border-top:1px solid var(--line);margin-top:3rem;padding:1.4rem 0 3rem}
+
+.toc{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:1.4rem 0}
+.toc strong{color:var(--ink)}
+.toc ol{margin:.3rem 0 0;padding-left:1.3rem;columns:2;column-gap:28px;font-size:.86rem}
+.toc li{margin:.18rem 0;break-inside:avoid}
+.toc a{border:0;color:var(--ink-soft)} .toc a:hover{color:var(--fire)}
+
+.route{font-family:var(--mono);font-size:.78rem;line-height:2.2}
+.route .step{display:inline-block;padding:3px 9px;border-radius:6px;background:var(--code-bg);border:1px solid var(--line)}
+.route .arrow{color:var(--ink-faint);padding:0 4px}
+
+.chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:999px;letter-spacing:.02em;white-space:nowrap;border:1px solid transparent}
+.chip.fire{background:var(--fire-bg);color:var(--fire);border-color:color-mix(in srgb, var(--fire) 28%, transparent)}
+.chip.good{background:var(--good-bg);color:var(--good);border-color:color-mix(in srgb, var(--good) 28%, transparent)}
+.chip.ghost{background:transparent;color:var(--ink-faint);border-color:var(--line)}
+
+.swatchrow{display:flex;flex-wrap:wrap;gap:10px;margin:.8rem 0}
+.swatch{flex:1 1 120px;border-radius:10px;padding:12px 12px 10px;border:1px solid var(--line);font-family:var(--mono);font-size:.72rem}
+.swatch .name{font-family:var(--sans);font-size:.86rem;font-weight:600;margin-top:6px;display:block}
+
+.wireframe{border:1px dashed var(--line);border-radius:10px;padding:14px 16px;background:var(--paper);font-size:.86rem;color:var(--ink-soft);margin:.8rem 0}
+.wireframe .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line-soft)}
+.wireframe .row:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow">BURROW · PRODUCT &amp; TECHNICAL SPEC · V1</div>
+  <h1>Burrow — Roommate Meal Planning</h1>
+  <p class="sub">A prototype for a house of roommates to decide what to cook, know what ingredients are actually on hand, and manually track pantry state as things run out — no code exists yet, this is the buildable spec for it.</p>
+  <div class="banner">
+    <div class="big">SPEC</div>
+    <p><strong>House → Members → Recipes ↔ Ingredients, with a per-house pantry of available/unavailable flags (no quantities).</strong> Planning a meal is just adding a <code>meal_entry</code> for a date; "made" runs a finished/remaining prompt per ingredient that flips the pantry. A few implementation defaults below (cascade/delete behavior, token TTLs, styling stack) were decided unilaterally to keep this shippable — flagged inline, all veto-able.</p>
+  </div>
+</header>
+
+<div class="toc">
+  <strong>How this doc is ordered</strong>
+  <ol>
+    <li><a href="#s0">0 — The model in one screen</a></li>
+    <li><a href="#s1">1 — Entity relationships</a></li>
+    <li><a href="#s2">2 — Database schema</a></li>
+    <li><a href="#s3">3 — API contract</a></li>
+    <li><a href="#s4">4 — Business rules &amp; decisions taken</a></li>
+    <li><a href="#s5">5 — Screens &amp; wireframes</a></li>
+    <li><a href="#s6">6 — Backend scaffolding (FastAPI)</a></li>
+    <li><a href="#s7">7 — Frontend scaffolding (React + Vite)</a></li>
+    <li><a href="#s8">8 — Visual theme</a></li>
+  </ol>
+</div>
+
+<h2 id="s0"><span class="n">0</span>The model in one screen</h2>
+<div class="card">
+  <dl class="glossary">
+    <dt>House</dt><dd>A group of roommates sharing a pantry and a meal plan. Has an invite code.</dd>
+    <dt>Member</dt><dd>A user who joined a house via its invite code. A user can belong to several houses.</dd>
+    <dt>Ingredient</dt><dd>A globally-shared catalog entry (e.g. "Onion"). Name uniqueness is case/whitespace-insensitive.</dd>
+    <dt>Pantry</dt><dd>Per-house, per-ingredient boolean: is this ingredient currently available in <em>this</em> house.</dd>
+    <dt>Recipe</dt><dd>Belongs to a house. Name + instructions + a set of linked ingredients (no quantities).</dd>
+    <dt>Meal entry</dt><dd>A recipe scheduled for a date in a house, with a status: <code>planned</code> or <code>made</code>.</dd>
+  </dl>
+</div>
+<p class="lead"><strong>The one rule this spec follows:</strong> quantity is never tracked as a number. Availability is a manual boolean per ingredient per house, and the only two things that ever flip it are (a) marking a meal made and answering "finished or remaining" per ingredient, or (b) a manual pantry toggle after a grocery run.</p>
+
+<h2 id="s1"><span class="n">1</span>Entity relationships</h2>
+<p class="lead">Two independent many-to-many joins (members↔houses, recipes↔ingredients), plus two per-house leaf tables (pantry, meal entries) hanging off <code>House</code>.</p>
+<div class="route">
+  <span class="step">user</span><span class="arrow">──house_members──</span><span class="step">house</span><span class="arrow">──</span><span class="step">invite_code</span><br>
+  <span class="step">house</span><span class="arrow">──</span><span class="step">recipe</span><span class="arrow">──recipe_ingredients──</span><span class="step">ingredient</span><span class="arrow">──house_pantry──</span><span class="step">house</span><br>
+  <span class="step">house</span><span class="arrow">──</span><span class="step">meal_entry</span><span class="arrow">── recipe_id ──▶</span><span class="step">recipe</span>
+</div>
+<div class="card fire">
+  <strong>The crux:</strong> <code>ingredient</code> is global (one "Onion" row, ever), but availability is not — <code>house_pantry</code> is the only place "does this house have onions" lives, scoped by <code>house_id</code>. Two houses can disagree about the same ingredient row.
+</div>
+
+<h2 id="s2"><span class="n">2</span>Database schema</h2>
+<p class="lead">SQLite via SQLAlchemy, Alembic-migrated. All PKs are integer autoincrement unless noted. All tables get <code>created_at</code>; mutable ones get <code>updated_at</code> (omitted below for brevity).</p>
+
+<h3>users</h3>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>int PK</td><td></td></tr>
+<tr><td><code>email</code></td><td>str</td><td>unique, indexed</td></tr>
+<tr><td><code>password_hash</code></td><td>str</td><td>bcrypt via passlib</td></tr>
+<tr><td><code>display_name</code></td><td>str</td><td></td></tr>
+</table></div>
+
+<h3>houses</h3>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>int PK</td><td></td></tr>
+<tr><td><code>name</code></td><td>str</td><td></td></tr>
+<tr><td><code>invite_code</code></td><td>str(8)</td><td>unique, indexed, random alnum, generated on create</td></tr>
+<tr><td><code>created_by</code></td><td>int FK → users.id</td><td></td></tr>
+</table></div>
+
+<h3>house_members <span class="chip ghost">join table</span></h3>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>int PK</td><td></td></tr>
+<tr><td><code>house_id</code></td><td>int FK → houses.id</td><td></td></tr>
+<tr><td><code>user_id</code></td><td>int FK → users.id</td><td></td></tr>
+<tr><td><code>joined_at</code></td><td>datetime</td><td></td></tr>
+<tr><td colspan="3"><span class="pill good">UNIQUE</span> (house_id, user_id)</td></tr>
+</table></div>
+
+<h3>ingredients <span class="chip fire">global</span></h3>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>int PK</td><td></td></tr>
+<tr><td><code>name</code></td><td>str</td><td>display casing, as first typed</td></tr>
+<tr><td><code>normalized_name</code></td><td>str</td><td><span class="pill good">UNIQUE</span> indexed, <code>trim(lower(name))</code> — "Onion"/"onion"/" ONION " all resolve here</td></tr>
+</table></div>
+
+<h3>house_pantry</h3>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>int PK</td><td></td></tr>
+<tr><td><code>house_id</code></td><td>int FK → houses.id</td><td></td></tr>
+<tr><td><code>ingredient_id</code></td><td>int FK → ingredients.id</td><td></td></tr>
+<tr><td><code>is_available</code></td><td>bool</td><td>default <code>false</code></td></tr>
+<tr><td colspan="3"><span class="pill good">UNIQUE</span> (house_id, ingredient_id)</td></tr>
+</table></div>
+
+<h3>recipes</h3>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>int PK</td><td></td></tr>
+<tr><td><code>house_id</code></td><td>int FK → houses.id</td><td></td></tr>
+<tr><td><code>name</code></td><td>str</td><td></td></tr>
+<tr><td><code>instructions</code></td><td>text</td><td>nullable, plain text</td></tr>
+<tr><td><code>created_by</code></td><td>int FK → users.id</td><td></td></tr>
+</table></div>
+
+<h3>recipe_ingredients <span class="chip ghost">join table</span></h3>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>int PK</td><td></td></tr>
+<tr><td><code>recipe_id</code></td><td>int FK → recipes.id</td><td>on delete cascade</td></tr>
+<tr><td><code>ingredient_id</code></td><td>int FK → ingredients.id</td><td></td></tr>
+<tr><td colspan="3"><span class="pill good">UNIQUE</span> (recipe_id, ingredient_id) — no quantity column, by design</td></tr>
+</table></div>
+
+<h3>meal_entries</h3>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+<tr><td><code>id</code></td><td>int PK</td><td></td></tr>
+<tr><td><code>house_id</code></td><td>int FK → houses.id</td><td></td></tr>
+<tr><td><code>recipe_id</code></td><td>int FK → recipes.id</td><td></td></tr>
+<tr><td><code>date</code></td><td>date</td><td>indexed with house_id for the dashboard's day query</td></tr>
+<tr><td><code>meal_type</code></td><td>enum, nullable</td><td><code>breakfast|lunch|dinner|snack|other</code> — display grouping only, no cap on count</td></tr>
+<tr><td><code>status</code></td><td>enum</td><td><code>planned|made</code>, default <code>planned</code></td></tr>
+<tr><td><code>added_by</code></td><td>int FK → users.id</td><td></td></tr>
+</table></div>
+
+<h2 id="s3"><span class="n">3</span>API contract</h2>
+<p class="lead">Base path <code>/api/v1</code>. Every <code>/houses/{house_id}/...</code> route requires the bearer's user to be a member of <code>house_id</code> (403 otherwise) — see §4 permissions.</p>
+
+<h3>Auth</h3>
+<div class="table-wrap"><table>
+<tr><th>Method</th><th>Path</th><th>Body</th><th>Response</th></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/auth/signup</code></td><td><code>{email, password, display_name}</code></td><td>201 <code>{user}</code></td></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/auth/login</code></td><td><code>{email, password}</code></td><td>200 <code>{access_token, refresh_token, user}</code></td></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/auth/refresh</code></td><td><code>{refresh_token}</code></td><td>200 <code>{access_token}</code></td></tr>
+<tr><td><span class="pill warn">GET</span></td><td><code>/auth/me</code></td><td>—</td><td>200 <code>{user}</code></td></tr>
+</table></div>
+
+<h3>Houses</h3>
+<div class="table-wrap"><table>
+<tr><th>Method</th><th>Path</th><th>Body</th><th>Response</th></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/houses</code></td><td><code>{name}</code></td><td>201 <code>{house}</code> incl. <code>invite_code</code>; creator auto-joins</td></tr>
+<tr><td><span class="pill warn">GET</span></td><td><code>/houses</code></td><td>—</td><td>200 <code>[house]</code> — houses the caller belongs to</td></tr>
+<tr><td><span class="pill warn">GET</span></td><td><code>/houses/{id}</code></td><td>—</td><td>200 <code>{house, members[]}</code></td></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/houses/join</code></td><td><code>{invite_code}</code></td><td>200 <code>{house}</code> — adds caller as member</td></tr>
+</table></div>
+
+<h3>Ingredients <span class="chip fire">global</span></h3>
+<div class="table-wrap"><table>
+<tr><th>Method</th><th>Path</th><th>Body</th><th>Response</th></tr>
+<tr><td><span class="pill warn">GET</span></td><td><code>/ingredients?search=</code></td><td>—</td><td>200 <code>[ingredient]</code> — for autocomplete</td></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/ingredients</code></td><td><code>{name}</code></td><td>200 <code>{ingredient}</code> — create-or-get by normalized name; <span class="pill good">idempotent</span></td></tr>
+</table></div>
+
+<h3>Pantry <span class="chip ghost">per house</span></h3>
+<div class="table-wrap"><table>
+<tr><th>Method</th><th>Path</th><th>Body</th><th>Response</th></tr>
+<tr><td><span class="pill warn">GET</span></td><td><code>/houses/{house_id}/pantry</code></td><td>—</td><td>200 <code>[{ingredient, is_available}]</code></td></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/houses/{house_id}/pantry</code></td><td><code>{ingredient_name, is_available?}</code></td><td>200 <code>{pantry_entry}</code> — manual add ahead of any recipe (groceries bought before use)</td></tr>
+<tr><td><span class="pill fire">PATCH</span></td><td><code>/houses/{house_id}/pantry/{ingredient_id}</code></td><td><code>{is_available}</code></td><td>200 <code>{pantry_entry}</code> — manual toggle</td></tr>
+</table></div>
+
+<h3>Recipes <span class="chip ghost">per house</span></h3>
+<div class="table-wrap"><table>
+<tr><th>Method</th><th>Path</th><th>Body</th><th>Response</th></tr>
+<tr><td><span class="pill warn">GET</span></td><td><code>/houses/{house_id}/recipes</code></td><td>—</td><td>200 <code>[recipe]</code> — each with computed <code>is_available</code> (AND of its ingredients' pantry flags)</td></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/houses/{house_id}/recipes</code></td><td><code>{name, instructions?, ingredient_names[]}</code></td><td>201 <code>{recipe}</code> — unknown names auto-create ingredients</td></tr>
+<tr><td><span class="pill warn">GET</span></td><td><code>/houses/{house_id}/recipes/{id}</code></td><td>—</td><td>200 <code>{recipe, ingredients:[{ingredient, is_available}]}</code></td></tr>
+<tr><td><span class="pill fire">PUT</span></td><td><code>/houses/{house_id}/recipes/{id}</code></td><td><code>{name, instructions?, ingredient_names[]}</code></td><td>200 <code>{recipe}</code></td></tr>
+<tr><td><span class="pill bad">DELETE</span></td><td><code>/houses/{house_id}/recipes/{id}</code></td><td>—</td><td>204 — cascades its <code>recipe_ingredients</code> and <code>meal_entries</code>, see §4</td></tr>
+</table></div>
+
+<h3>Meal entries <span class="chip ghost">per house</span></h3>
+<div class="table-wrap"><table>
+<tr><th>Method</th><th>Path</th><th>Body</th><th>Response</th></tr>
+<tr><td><span class="pill warn">GET</span></td><td><code>/houses/{house_id}/meal-entries?date=YYYY-MM-DD</code></td><td>—</td><td>200 <code>[meal_entry]</code></td></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/houses/{house_id}/meal-entries</code></td><td><code>{recipe_id, date, meal_type?}</code></td><td>201 <code>{meal_entry}</code>, status defaults <code>planned</code></td></tr>
+<tr><td><span class="pill fire">PATCH</span></td><td><code>/houses/{house_id}/meal-entries/{id}</code></td><td><code>{recipe_id?, date?, meal_type?}</code></td><td>200 <code>{meal_entry}</code></td></tr>
+<tr><td><span class="pill bad">DELETE</span></td><td><code>/houses/{house_id}/meal-entries/{id}</code></td><td>—</td><td>204</td></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/houses/{house_id}/meal-entries/{id}/mark-made</code></td><td><code>{ingredient_results:[{ingredient_id, finished:bool}]}</code></td><td>200 <code>{meal_entry, pantry_updates[]}</code> — must cover every ingredient in the recipe, see §4</td></tr>
+<tr><td><span class="pill good">POST</span></td><td><code>/houses/{house_id}/meal-entries/{id}/mark-planned</code></td><td>—</td><td>200 <code>{meal_entry}</code> — plain status flip, no pantry change</td></tr>
+</table></div>
+
+<h2 id="s4"><span class="n">4</span>Business rules &amp; decisions taken</h2>
+<p class="lead">The grilling session locked the rules below. A few implementation defaults were also picked to keep this shippable as a single spec — those are marked <span class="pill warn">DEFAULT</span> and are the ones actually worth vetoing.</p>
+
+<table>
+<tr><th>#</th><th>Rule</th><th>Source</th></tr>
+<tr><td>1</td><td>Auth is full email/password + JWT (access + refresh tokens)</td><td>locked</td></tr>
+<tr><td>2</td><td>A user can belong to multiple houses via <code>house_members</code></td><td>locked</td></tr>
+<tr><td>3</td><td>Ingredient catalog is global; name matching is case/whitespace-insensitive</td><td>locked</td></tr>
+<tr><td>4</td><td>Typing a new ingredient into a recipe auto-creates it, starting <code>is_available=false</code> in that house's pantry</td><td>locked</td></tr>
+<tr><td>5</td><td>No meal-slot capacity limits — any number of meal entries per house per day</td><td>locked</td></tr>
+<tr><td>6</td><td><code>meal_type</code> is optional, display-grouping only, never enforced</td><td>locked</td></tr>
+<tr><td>7</td><td><code>planned→made</code> requires the finished/remaining payload for every linked ingredient; <code>made→planned</code> is a bare flip; a later <code>planned→made</code> re-prompts (fresh transition)</td><td>locked</td></tr>
+<tr><td>8</td><td>Recipe = name + instructions text + ingredients. No photo, servings, or prep time in v1</td><td>locked</td></tr>
+<tr><td>9</td><td>Any member of a house has full read/write on that house's recipes, pantry, and meal entries — no per-object ownership checks</td><td>locked</td></tr>
+<tr><td>10</td><td>Joining a house is by invite code, no email-sending required</td><td>locked</td></tr>
+<tr><td>11</td><td>No separate history/audit table — <code>meal_entries</code> rows are the history, kept forever</td><td>locked</td></tr>
+<tr><td>12</td><td>A manual pantry-toggle screen exists independent of the mark-made flow</td><td>locked</td></tr>
+<tr><td>13</td><td>Dashboard defaults to today with prev/next day navigation, not a week grid</td><td>locked</td></tr>
+<tr><td>14</td><td>Theme is dark-only, no light-mode tokens</td><td>locked</td></tr>
+<tr><td>15</td><td>Deleting a recipe cascades its <code>recipe_ingredients</code> and its <code>meal_entries</code> — since there's no separate history table, keeping orphaned meal entries around would show meals pointing at a recipe that no longer exists</td><td><span class="pill warn">DEFAULT</span></td></tr>
+<tr><td>16</td><td>Ingredients are append-only — no delete endpoint. A global catalog entry could be relied on by other houses' recipes/pantries; "keeps growing" was explicit in the brief, so removal was intentionally left out of v1</td><td><span class="pill warn">DEFAULT</span></td></tr>
+<tr><td>17</td><td>JWT access token TTL 15 min, refresh token TTL 30 days, bcrypt for password hashing (passlib)</td><td><span class="pill warn">DEFAULT</span></td></tr>
+<tr><td>18</td><td>Availability computation (green/red on a recipe) is <code>AND</code> across its linked ingredients' pantry flags — zero ingredients would vacuously read "available"; recipes must have ≥1 ingredient enforced at creation</td><td><span class="pill warn">DEFAULT</span></td></tr>
+</table>
+
+<div class="card fire">
+  <strong>Worth a second look:</strong> rule 15 means marking a recipe "made" a few times and then deleting it silently erases those meal-entry rows too, which is in tension with rule 11 ("meal_entries are the history"). If you actually want cooked-meal history to survive recipe deletion, say so and this flips to: block deletion while <code>meal_entries</code> reference the recipe (409), forcing an explicit reassign/delete-entries-first step.
+</div>
+
+<h2 id="s5"><span class="n">5</span>Screens &amp; wireframes</h2>
+
+<h3>1. Sign up / Log in</h3>
+<div class="wireframe">
+  <div class="row"><span>Email input, password input</span><span class="pill good">form</span></div>
+  <div class="row"><span>"Log in" primary button, "Create account" link</span><span class="chip ghost">dark, centered, mobile-first</span></div>
+</div>
+
+<h3>2. Onboarding — create or join a house</h3>
+<div class="wireframe">
+  <div class="row"><span>Shown when the user has zero houses</span></div>
+  <div class="row"><span>"Create a house" → name input → shows generated invite code to share</span></div>
+  <div class="row"><span>"Join a house" → invite code input → joins, lands on Dashboard</span></div>
+</div>
+
+<h3>3. Dashboard (home) <span class="pill fire">core screen</span></h3>
+<div class="wireframe">
+  <div class="row"><span>Header: house switcher (if &gt;1 house) · date nav ◀ Today ▶</span></div>
+  <div class="row"><span>Meal entries for the viewed date, grouped by meal_type (untagged → "Other")</span></div>
+  <div class="row"><span>Each entry: recipe name · availability pill (green/red) · Mark made/planned toggle</span></div>
+  <div class="row"><span>Floating "+ Add meal" button → modal: search recipe, date, optional meal_type</span></div>
+  <div class="row"><span>Recipe library below, each card: name · availability pill · "add to today"</span></div>
+</div>
+
+<h3>4. Recipe detail / edit</h3>
+<div class="wireframe">
+  <div class="row"><span>Name field, instructions textarea</span></div>
+  <div class="row"><span>Ingredient chips with a colored dot per chip (available/unavailable), autocomplete-add input, remove (×) per chip</span></div>
+  <div class="row"><span>Save · Delete</span></div>
+</div>
+
+<h3>5. Mark-as-made modal</h3>
+<div class="wireframe">
+  <div class="row"><span>One row per linked ingredient</span></div>
+  <div class="row"><span>Segmented control per row: [Finished | Remaining], defaults to Remaining (safer — never silently depletes)</span></div>
+  <div class="row"><span>Confirm → submits all rows in one request to <code>/mark-made</code></span></div>
+</div>
+
+<h3>6. Pantry</h3>
+<div class="wireframe">
+  <div class="row"><span>Search/filter bar</span></div>
+  <div class="row"><span>List of every ingredient this house has touched (via a recipe or manual add), with an available/unavailable switch per row</span></div>
+  <div class="row"><span>"+ Add ingredient" → manual pantry entry ahead of any recipe use</span></div>
+</div>
+
+<h3>7. House settings</h3>
+<div class="wireframe">
+  <div class="row"><span>House name, invite code (copyable)</span></div>
+  <div class="row"><span>Member list</span></div>
+</div>
+
+<h2 id="s6"><span class="n">6</span>Backend scaffolding — FastAPI</h2>
+<p class="lead">Router → Service → Repository → Model. Routers stay thin (HTTP concerns only); services hold every business rule from §4; repositories are plain SQLAlchemy CRUD with zero business logic. Everything is class-based and wired via FastAPI's <code>Depends</code>.</p>
+<div class="filetag">backend/</div>
+<pre>backend/
+  app/
+    main.py                 # FastAPI() assembly, router includes, CORS
+    core/
+      config.py             # pydantic-settings: DB url, JWT secret, token TTLs
+      security.py           # bcrypt hashing, JWT encode/decode
+      deps.py                # get_db, get_current_user, get_house_member (403 guard)
+    db/
+      base.py                # declarative Base, engine, session factory
+    models/                  # SQLAlchemy ORM — one file per aggregate
+      user.py  house.py  ingredient.py  recipe.py  meal_entry.py
+    schemas/                 # Pydantic request/response models, mirrors models/
+      auth.py  house.py  ingredient.py  recipe.py  meal_entry.py
+    repositories/            # class-based data access, no business rules
+      user_repository.py  house_repository.py  ingredient_repository.py
+      recipe_repository.py  meal_entry_repository.py
+    services/                # class-based business logic — §4 lives here
+      auth_service.py  house_service.py  ingredient_service.py
+      recipe_service.py  pantry_service.py  meal_entry_service.py
+    api/v1/
+      router.py              # aggregates all routers under /api/v1
+      auth.py  houses.py  ingredients.py  pantry.py  recipes.py  meal_entries.py
+  alembic/versions/          # migrations
+  tests/
+  requirements.txt
+  alembic.ini
+</pre>
+
+<h3>Layer contract</h3>
+<div class="route">
+  <span class="step">Router</span><span class="arrow">→</span><span class="step">Service</span><span class="arrow">→</span><span class="step">Repository</span><span class="arrow">→</span><span class="step">SQLAlchemy Model</span>
+</div>
+<table>
+<tr><th>Layer</th><th>Owns</th><th>Never does</th></tr>
+<tr><td>Router</td><td>path/method, status codes, request→schema binding</td><td>business rules, direct DB queries</td></tr>
+<tr><td>Service</td><td>§4 rules — case-insensitive ingredient matching, mark-made validation, membership checks</td><td>raw SQL/ORM calls, HTTP status codes</td></tr>
+<tr><td>Repository</td><td>CRUD against one aggregate, query construction</td><td>business rules, cross-aggregate orchestration</td></tr>
+</table>
+
+<h2 id="s7"><span class="n">7</span>Frontend scaffolding — React + Vite</h2>
+<p class="lead">React Bits and Aceternity UI are both copy-in (not npm-installed) Tailwind-based component collections — Tailwind is therefore a given, not a separate choice. React Query owns server-state/caching; Zustand holds the small client state (JWT, active house id), persisted to localStorage.</p>
+<div class="filetag">frontend/</div>
+<pre>frontend/
+  src/
+    main.tsx
+    App.tsx                   # react-router-dom routes
+    theme/
+      tokens.css              # §8 palette as CSS variables
+    api/
+      client.ts               # fetch wrapper: JWT attach + refresh-on-401
+      auth.ts  houses.ts  ingredients.ts  pantry.ts  recipes.ts  mealEntries.ts
+    hooks/                     # React Query wrappers, one per resource
+      useAuth.ts  useActiveHouse.ts  useRecipes.ts  usePantry.ts  useMealEntries.ts
+    store/
+      authStore.ts             # zustand: token, user, active_house_id (persisted)
+    components/
+      layout/   AppShell.tsx  BottomNav.tsx  HouseSwitcher.tsx
+      recipe/   RecipeCard.tsx  RecipeForm.tsx  IngredientChip.tsx
+      meal/     MealEntryCard.tsx  AddMealModal.tsx  MarkMadeModal.tsx
+      pantry/   PantryRow.tsx
+      ui/       # React Bits / Aceternity components, vendored + retokenized
+    pages/
+      LoginPage.tsx  SignupPage.tsx  OnboardingPage.tsx
+      DashboardPage.tsx  RecipeDetailPage.tsx  PantryPage.tsx  HouseSettingsPage.tsx
+    lib/
+      dateUtils.ts
+  index.html
+  vite.config.ts
+  tailwind.config.ts
+  package.json
+</pre>
+
+<h2 id="s8"><span class="n">8</span>Visual theme</h2>
+<p class="lead">Dark-only, built directly from the supplied swatch image (teal/khaki/yellow, no names given — labels below are descriptive). <code>bad</code> is fully introduced and <code>warn</code> is a brightened variant of the khaki — the swatch had no red and the raw khaki was too dark to read as pill text on this background; <code>good</code> reuses the palette's mint as-is, since it already reads as fresh/available.</p>
+<div class="swatchrow">
+  <div class="swatch" style="background:#05262D;color:#A1E3D8">#05262D<span class="name">Deep Teal — bg</span></div>
+  <div class="swatch" style="background:#0B5868;color:#A1E3D8">#0B5868<span class="name">Teal — paper/card/line</span></div>
+  <div class="swatch" style="background:#968445;color:#05262D">#968445<span class="name">Khaki — ink-faint</span></div>
+  <div class="swatch" style="background:#F6F09C;color:#05262D">#F6F09C<span class="name">Pale Yellow — ink-soft</span></div>
+  <div class="swatch" style="background:#FFE44B;color:#05262D">#FFE44B<span class="name">Sunflower Yellow — fire/accent</span></div>
+  <div class="swatch" style="background:#A1E3D8;color:#05262D">#A1E3D8<span class="name">Aqua Mint — ink/headings, good</span></div>
+</div>
+<div class="swatchrow">
+  <div class="swatch" style="background:#E2574C;color:#05262D">#E2574C<span class="name">introduced — bad/unavailable</span></div>
+  <div class="swatch" style="background:#D8B65E;color:#05262D">#D8B65E<span class="name">introduced (brightened khaki) — warn/pending</span></div>
+</div>
+<p class="lead">Type: <strong>Space Grotesk</strong> for display/headings, <strong>Inter</strong> for body, <strong>JetBrains Mono</strong> for code/pills — same stack this doc uses.</p>
+
+<div class="foot">
+  Source: a grill-me session on 2026-08-20 that locked the 14 numbered rules in §4 directly with the user; rules 15–18 are spec-author defaults, explicitly flagged for veto. No code exists yet — this document is the build target, not a description of something already built.
+</div>
+
+</div>
+</body>
+</html>
