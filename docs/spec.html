@@ -11,33 +11,31 @@
 /* ---------------- Burrow tokens (dark-only) ---------------- */
 :root{
   /* raw palette — from the supplied swatch image, do not reinvent these */
-  --deep-teal:#05262D;
-  --teal:#0B5868;
-  --khaki:#968445;
-  --yellow:#FFE44B;
-  --pale-yellow:#F6F09C;
-  --mint:#A1E3D8;
+  --dark-void:#0E0E0F;
+  --dark-maroon:#390007;
+  --maui-mist:#F0F4F5;
+  --shining-knight:#9BA0AB;
 
   /* semantic surface roles — build every component from these, not the raw vars above */
-  --bg:var(--deep-teal);
-  --paper:color-mix(in srgb, var(--teal) 38%, var(--deep-teal));
-  --card:color-mix(in srgb, var(--teal) 70%, var(--deep-teal));
-  --line:var(--teal);
-  --line-soft:color-mix(in srgb, var(--teal) 45%, var(--deep-teal));
-  --ink:var(--mint);
-  --ink-soft:var(--pale-yellow);
-  --ink-faint:var(--khaki);
-  --code-bg:#031a1f; --code-ink:#d7ecc9;
+  --bg:var(--dark-void);
+  --paper:color-mix(in srgb, var(--dark-maroon) 12%, var(--dark-void));
+  --card:color-mix(in srgb, var(--dark-maroon) 24%, var(--dark-void));
+  --line:color-mix(in srgb, var(--shining-knight) 35%, var(--dark-void));
+  --line-soft:color-mix(in srgb, var(--shining-knight) 20%, var(--dark-void));
+  --ink:var(--maui-mist);
+  --ink-soft:var(--shining-knight);
+  --ink-faint:color-mix(in srgb, var(--shining-knight) 55%, var(--dark-void));
+  --code-bg:#131013; --code-ink:#d8d5d0;
 
-  --fire:var(--yellow);
-  --fire-bg:color-mix(in srgb, var(--yellow) 16%, var(--deep-teal));
-
-  /* introduced — the swatch had no dedicated red; --good reuses the palette's mint
-     (it already reads as fresh/available), --bad is new, --warn is a brightened
-     khaki so it stays legible as pill text against the dark teal background */
-  --good:var(--mint); --good-bg:color-mix(in srgb, var(--mint) 16%, var(--deep-teal));
-  --bad:#E2574C;  --bad-bg:color-mix(in srgb, #E2574C 16%, var(--deep-teal));
-  --warn:#D8B65E; --warn-bg:color-mix(in srgb, #D8B65E 16%, var(--deep-teal));
+  /* introduced — Dark Maroon itself (H353 L11%) is too dark to read as accent/link
+     text on a near-black bg, so --fire is a brightened variant of the same hue;
+     the raw --dark-maroon still does real work as card/paper tint above and as
+     the banner border. good/bad/warn are new — the swatch had no green/amber, and
+     bad is kept a shade more orange than --fire so danger and brand don't collide */
+  --fire:#C8283B; --fire-bg:color-mix(in srgb, var(--dark-maroon) 55%, var(--dark-void));
+  --good:#4F9D6E; --good-bg:color-mix(in srgb, #4F9D6E 16%, var(--dark-void));
+  --bad:#B3241B;  --bad-bg:color-mix(in srgb, #B3241B 16%, var(--dark-void));
+  --warn:#C7963E; --warn-bg:color-mix(in srgb, #C7963E 16%, var(--dark-void));
 
   --shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 20px rgba(0,0,0,.45);
   --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -459,18 +457,18 @@ h3{font-family:var(--display);font-size:1.06rem;font-weight:600;margin:1.7rem 0 
 </pre>
 
 <h2 id="s8"><span class="n">8</span>Visual theme</h2>
-<p class="lead">Dark-only, built directly from the supplied swatch image (teal/khaki/yellow, no names given — labels below are descriptive). <code>bad</code> is fully introduced and <code>warn</code> is a brightened variant of the khaki — the swatch had no red and the raw khaki was too dark to read as pill text on this background; <code>good</code> reuses the palette's mint as-is, since it already reads as fresh/available.</p>
+<p class="lead">Dark-only, built directly from the supplied swatch image (Dark Void / Dark Maroon / Maui Mist / Shining Knight). <code>fire</code> is a brightened variant of Dark Maroon — the raw swatch hex is far too dark (L11%) to work as legible accent/link text on a near-black background, so it's kept for what it's already dark enough to do well: the card/paper tint and the banner border. <code>good</code>/<code>bad</code>/<code>warn</code> are fully introduced — the swatch had no green or amber, and bad is kept a shade more orange than fire so danger and brand don't read as the same color.</p>
 <div class="swatchrow">
-  <div class="swatch" style="background:#05262D;color:#A1E3D8">#05262D<span class="name">Deep Teal — bg</span></div>
-  <div class="swatch" style="background:#0B5868;color:#A1E3D8">#0B5868<span class="name">Teal — paper/card/line</span></div>
-  <div class="swatch" style="background:#968445;color:#05262D">#968445<span class="name">Khaki — ink-faint</span></div>
-  <div class="swatch" style="background:#F6F09C;color:#05262D">#F6F09C<span class="name">Pale Yellow — ink-soft</span></div>
-  <div class="swatch" style="background:#FFE44B;color:#05262D">#FFE44B<span class="name">Sunflower Yellow — fire/accent</span></div>
-  <div class="swatch" style="background:#A1E3D8;color:#05262D">#A1E3D8<span class="name">Aqua Mint — ink/headings, good</span></div>
+  <div class="swatch" style="background:#0E0E0F;color:#F0F4F5">#0E0E0F<span class="name">Dark Void — bg</span></div>
+  <div class="swatch" style="background:#390007;color:#F0F4F5">#390007<span class="name">Dark Maroon — paper/card tint, banner border</span></div>
+  <div class="swatch" style="background:#F0F4F5;color:#0E0E0F">#F0F4F5<span class="name">Maui Mist — ink/headings</span></div>
+  <div class="swatch" style="background:#9BA0AB;color:#0E0E0F">#9BA0AB<span class="name">Shining Knight — ink-soft/line</span></div>
 </div>
 <div class="swatchrow">
-  <div class="swatch" style="background:#E2574C;color:#05262D">#E2574C<span class="name">introduced — bad/unavailable</span></div>
-  <div class="swatch" style="background:#D8B65E;color:#05262D">#D8B65E<span class="name">introduced (brightened khaki) — warn/pending</span></div>
+  <div class="swatch" style="background:#C8283B;color:#0E0E0F">#C8283B<span class="name">introduced (brightened Dark Maroon) — fire/accent</span></div>
+  <div class="swatch" style="background:#4F9D6E;color:#0E0E0F">#4F9D6E<span class="name">introduced — good/available</span></div>
+  <div class="swatch" style="background:#B3241B;color:#0E0E0F">#B3241B<span class="name">introduced — bad/unavailable</span></div>
+  <div class="swatch" style="background:#C7963E;color:#0E0E0F">#C7963E<span class="name">introduced — warn/pending</span></div>
 </div>
 <p class="lead">Type: <strong>Space Grotesk</strong> for display/headings, <strong>Inter</strong> for body, <strong>JetBrains Mono</strong> for code/pills — same stack this doc uses.</p>
 
